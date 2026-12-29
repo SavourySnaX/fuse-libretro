@@ -39,6 +39,10 @@ else ifeq ($(platform),windows_x86)
 include $(BUILD_DIR)/Makefile.windows_x86
 else ifeq ($(platform),windows_x86_64)
 include $(BUILD_DIR)/Makefile.windows_x86_64
+else ifeq ($(platform),windows_arm64)
+include $(BUILD_DIR)/Makefile.windows_arm64
+else ifeq ($(platform),linux_x86_64_cross)
+include $(BUILD_DIR)/Makefile.linux_x86_64_cross
 else
 
 TARGET_NAME := fuse

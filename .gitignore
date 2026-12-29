@@ -9,3 +9,6 @@ fuse/lib/compressed/*.h
 libspectrum/*.h
 version.c
 .vscode/pro-deployer.json
+
+# zig cross-compile cache
+.zig-cache/
