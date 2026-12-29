@@ -2408,8 +2408,13 @@ bool retro_load_game(const struct retro_game_info *info)
          if1_mdr_writeprotect( i, 0 );
       }
 
-      // Set up memory map interface
-      struct retro_memory_descriptor desc[MEMORY_PAGES_IN_64K];
+      // Set up memory map interface: the paged 64K view, then the physical
+      // RAM rows behind it as a second, named address space. The paged
+      // descriptors' page pointers are replaced by fuse on every $7FFD
+      // remap, so a frontend holding them sees push-time paging only; the
+      // physical descriptors point at the static RAM[] rows and never move.
+      int phys_pages = machine_current->ram.valid_pages;
+      struct retro_memory_descriptor desc[MEMORY_PAGES_IN_64K + SPECTRUM_RAM_PAGES];
       memset(desc, 0, sizeof(desc));
 
       for (i = 0; i < MEMORY_PAGES_IN_64K; i++)
@@ -2419,7 +2424,16 @@ bool retro_load_game(const struct retro_game_info *info)
          desc[i].select = 0;
          desc[i].ptr    = memory_map_read[i].page;
       }
-      struct retro_memory_map memory_map = {desc, MEMORY_PAGES_IN_64K};
+      for (i = 0; i < phys_pages; i++)
+      {
+         desc[MEMORY_PAGES_IN_64K + i].start     = i * 0x4000;
+         desc[MEMORY_PAGES_IN_64K + i].len       = 0x4000;
+         desc[MEMORY_PAGES_IN_64K + i].select    = 0;
+         desc[MEMORY_PAGES_IN_64K + i].addrspace = "physical";
+         desc[MEMORY_PAGES_IN_64K + i].ptr       = &RAM[i][0];
+         desc[MEMORY_PAGES_IN_64K + i].flags     = RETRO_MEMDESC_SYSTEM_RAM;
+      }
+      struct retro_memory_map memory_map = {desc, MEMORY_PAGES_IN_64K + phys_pages};
 
       env_cb(RETRO_ENVIRONMENT_SET_MEMORY_MAPS, &memory_map);
 
